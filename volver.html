@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Volviendo a Once Ideal</title>
+<link rel="stylesheet" href="estilo.css">
+<style>
+  main{text-align:center;padding-top:80px}
+  .boton{display:inline-block;margin-top:24px;padding:16px 28px;border-radius:14px;background:var(--celeste);color:var(--noche);font-weight:800;font-size:18px;text-decoration:none}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Once<span>Ideal</span></h1>
+  <p class="sub" id="texto">Listo, ya elegiste tu cuenta. Volviendo a la app…</p>
+  <a class="boton oculto" id="boton" href="#">Volver a Once Ideal</a>
+</main>
+<script>
+// Google y Supabase devuelven acá (una página web común) y esta página pasa la sesión a la app.
+// Chrome en Android a veces no abre la app solo con una redirección; con el toque del botón sí.
+// Solo se aceptan direcciones de la app (dreamteams://) o de Expo Go (exp://.../--/entrar-con-google),
+// así nadie puede usar esta página para mandarse la sesión de otro a una web cualquiera.
+(function () {
+  var pedido = new URLSearchParams(location.search).get('app') || 'dreamteams://entrar-con-google';
+  var valida = pedido === 'dreamteams://entrar-con-google' ||
+    /^exps?:\/\/[^\/?#]+\/--\/entrar-con-google$/.test(pedido);
+  var texto = document.getElementById('texto');
+  var boton = document.getElementById('boton');
+  if (!valida) { texto.textContent = 'Esta dirección no es de Once Ideal.'; return; }
+  var destino = pedido + location.search.replace(/([?&])app=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash;
+  // Lo que vino en "?..." (errores) y en "#..." (la sesión) viaja a la app.
+  boton.href = destino;
+  history.replaceState(null, '', location.pathname);
+  location.replace(destino);
+  setTimeout(function () {
+    texto.textContent = 'Tocá el botón para terminar de entrar.';
+    boton.classList.remove('oculto');
+  }, 800);
+})();
+</script>
+</body>
+</html>
