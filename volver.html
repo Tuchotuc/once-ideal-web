@@ -21,12 +21,12 @@
 <script>
 // Google y Supabase devuelven acá (una página web común) y esta página pasa la sesión a la app.
 // Chrome en Android a veces no abre la app solo con una redirección; con el toque del botón sí.
-// Solo se aceptan direcciones de la app (dreamteams://) o de Expo Go (exp://.../--/entrar-con-google),
-// así nadie puede usar esta página para mandarse la sesión de otro a una web cualquiera.
+// Solo se acepta la dirección de la app instalada (dreamteams://entrar-con-google): así nadie puede usar esta
+// página para mandarse la sesión de otro. Antes también aceptaba Expo Go (exp://...), pero cualquiera puede
+// levantar su propio Expo Go en su computadora y recibir ahí la sesión ajena (revisión de seguridad, 18/12/2026).
 (function () {
   var pedido = new URLSearchParams(location.search).get('app') || 'dreamteams://entrar-con-google';
-  var valida = pedido === 'dreamteams://entrar-con-google' ||
-    /^exps?:\/\/[^\/?#]+\/--\/entrar-con-google$/.test(pedido);
+  var valida = pedido === 'dreamteams://entrar-con-google';
   var texto = document.getElementById('texto');
   var boton = document.getElementById('boton');
   if (!valida) { texto.textContent = 'Esta dirección no es de Once Ideal.'; return; }
